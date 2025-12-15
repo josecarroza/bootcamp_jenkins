@@ -14,10 +14,25 @@ pipeline {
       }
     }
 
+    stage('Setup venv + install deps') {
+      steps {
+        sh '''
+          set -e
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+        '''
+      }
+    }
+
     stage('Run Python') {
       steps {
-        sh 'python3 --version || python --version'
-        sh 'python3 main.py || python main.py'
+        sh '''
+          set -e
+          . .venv/bin/activate
+          python main.py
+        '''
       }
     }
   }
